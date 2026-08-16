@@ -1,0 +1,1285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BCA Learning Path</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#FFFFFF;
+    --bg-2:#FFF2F7;
+    --surface:#FFFFFF;
+    --surface-2:#FFEDF4;
+    --border:#F6D7E5;
+    --text:#33161F;
+    --text-dim:#93677B;
+    --text-faint:#C79AAF;
+
+    --pink:#FF4FA3;
+    --pink-dark:#E0357F;
+    --pink-deep:#C2216B;
+    --pink-light:#FF8FC4;
+    --pink-pale:#FFD3E8;
+    --rose:#FF7BAC;
+
+    --grad-brand: linear-gradient(135deg, var(--pink-light), var(--pink) 55%, var(--pink-deep));
+    --grad-primary: linear-gradient(135deg, var(--rose), var(--pink-dark));
+    --grad-progress: linear-gradient(90deg, var(--pink-light), var(--pink-dark));
+
+    --locked:#F0DCE6;
+    --danger:#E0355A;
+    --radius:14px;
+    --font-display:'Space Grotesk', sans-serif;
+    --font-body:'IBM Plex Sans', sans-serif;
+    --font-mono:'JetBrains Mono', monospace;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html,body{height:100%;}
+  body{
+    background:
+      radial-gradient(circle at 10% -5%, rgba(255,79,163,.10) 0%, transparent 40%),
+      radial-gradient(circle at 90% 15%, rgba(255,139,196,.10) 0%, transparent 45%),
+      radial-gradient(circle at 50% 100%, rgba(255,79,163,.08) 0%, transparent 50%),
+      var(--bg);
+    color:var(--text);
+    font-family:var(--font-body);
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+  ::selection{ background:var(--pink); color:#FFFFFF; }
+  button{ font-family:inherit; cursor:pointer; }
+  a{ color:inherit; }
+  .hidden{ display:none !important; }
+
+  /* ---------- Loading / Splash ---------- */
+  #view-splash{
+    position:fixed; inset:0; z-index:50;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    background:
+      radial-gradient(circle at 20% 20%, rgba(255,139,196,.35) 0%, transparent 45%),
+      radial-gradient(circle at 80% 80%, rgba(255,79,163,.22) 0%, transparent 45%),
+      var(--bg-2);
+    gap:22px;
+    transition:opacity .5s ease, visibility .5s ease;
+  }
+  #view-splash.fade-out{ opacity:0; visibility:hidden; pointer-events:none; }
+  .splash-mark{ position:relative; width:100px; height:100px; display:flex; align-items:center; justify-content:center; }
+  .splash-mark svg{ width:100%; height:100%; }
+  .splash-trace{ stroke-width:2.5; fill:none; stroke-dasharray:340; stroke-dashoffset:340; animation:trace 1.8s ease forwards; }
+  .splash-node{ opacity:0; animation:nodeIn .4s ease forwards; }
+  .splash-node.n1{ fill:var(--pink-light); animation-delay:.3s; }
+  .splash-node.n2{ fill:var(--pink); animation-delay:.9s; }
+  .splash-node.n3{ fill:var(--pink-deep); animation-delay:1.5s; }
+  @keyframes trace{ to{ stroke-dashoffset:0; } }
+  @keyframes nodeIn{ to{ opacity:1; } }
+  .splash-bca{ font-family:var(--font-display); font-weight:700; font-size:64px; letter-spacing:2px; background:var(--grad-brand); -webkit-background-clip:text; background-clip:text; color:transparent; line-height:1; opacity:0; animation:nodeIn .6s ease forwards; animation-delay:.1s; }
+  .splash-title{ font-family:var(--font-display); font-weight:600; font-size:16px; letter-spacing:.5px; color:var(--text-dim); }
+  .splash-sub{ font-family:var(--font-mono); font-size:12.5px; color:var(--text-dim); letter-spacing:1.5px; text-transform:uppercase; }
+  .splash-blessing{
+    max-width:320px; text-align:center; margin-top:2px;
+    opacity:0; animation:nodeIn .6s ease forwards; animation-delay:1.2s;
+  }
+  .splash-blessing .sanskrit{ font-family:var(--font-display); font-size:15px; color:var(--pink-deep); font-weight:600; margin-bottom:5px; }
+  .splash-blessing .meaning{ font-family:var(--font-body); font-size:12.5px; color:var(--text-dim); font-style:italic; line-height:1.55; }
+  .splash-bar-track{ width:200px; height:6px; border-radius:4px; background:var(--surface-2); overflow:hidden; margin-top:6px; }
+  .splash-bar-fill{ height:100%; width:0%; border-radius:4px; background:var(--grad-brand); animation:fillbar 2.2s ease forwards; }
+  @keyframes fillbar{ to{ width:100%; } }
+  .splash-pct{ font-family:var(--font-mono); font-size:11px; color:var(--text-faint); }
+  .splash-enter{
+    margin-top:6px; background:transparent; border:1px solid var(--border); color:var(--text-dim);
+    padding:10px 22px; border-radius:999px; font-size:13px; letter-spacing:.5px;
+    opacity:0; animation:nodeIn .5s ease forwards; animation-delay:2.2s;
+    transition:border-color .2s, color .2s;
+  }
+  .splash-enter:hover{ border-color:var(--pink); color:var(--pink); }
+
+  /* ---------- Route loading (in-app transitions) ---------- */
+  .route-loading{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; padding:100px 20px; color:var(--text-faint); }
+  .route-spinner{ width:34px; height:34px; border-radius:50%; border:3px solid var(--surface-2); border-top-color:var(--pink-dark); animation:spin .7s linear infinite; }
+  @keyframes spin{ to{ transform:rotate(360deg); } }
+  .route-loading span{ font-family:var(--font-mono); font-size:12px; letter-spacing:.5px; }
+
+  /* ---------- App shell ---------- */
+  #app{ display:flex; flex-direction:column; min-height:100vh; opacity:0; transition:opacity .5s ease; }
+  #app.visible{ opacity:1; }
+
+  header{
+    position:sticky; top:0; z-index:20;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:16px 28px;
+    background:rgba(255,255,255,.88);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--border);
+  }
+  .header-left{ display:flex; align-items:center; gap:12px; }
+  .hamburger-btn{
+    width:38px; height:38px; border-radius:10px; border:1px solid var(--border); background:var(--surface);
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px;
+    position:relative; flex-shrink:0;
+  }
+  .hamburger-btn span{ width:16px; height:2px; border-radius:2px; background:var(--text-dim); transition:background .15s; }
+  .hamburger-btn:hover span{ background:var(--pink-dark); }
+  .hamburger-btn .dot{ position:absolute; top:5px; right:5px; width:8px; height:8px; border-radius:50%; background:var(--pink-dark); box-shadow:0 0 6px var(--pink-dark); }
+  .brand-text{
+    background:none; border:none; cursor:pointer;
+    font-family:var(--font-display); font-weight:700; font-size:17px;
+    background-image:var(--grad-brand); -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+
+  .header-right{ display:flex; align-items:center; gap:10px; }
+  .profile-btn{
+    display:flex; align-items:center; gap:9px; background:var(--surface); border:1px solid var(--border);
+    border-radius:999px; padding:5px 14px 5px 5px; transition:border-color .15s, background .15s;
+  }
+  .profile-btn:hover{ border-color:var(--pink-light); background:var(--surface-2); }
+  .profile-avatar{
+    width:30px; height:30px; border-radius:50%; background:var(--grad-primary); background-size:cover; background-position:center;
+    display:flex; align-items:center; justify-content:center; color:#fff; font-family:var(--font-mono); font-weight:700; font-size:11px; flex-shrink:0;
+  }
+  .profile-name{ font-size:13px; font-weight:500; color:var(--text); max-width:110px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .avatar-picker{ display:flex; align-items:center; gap:16px; margin-bottom:6px; }
+  .avatar-picker .profile-avatar{ width:64px; height:64px; font-size:20px; }
+  .avatar-upload-btn{ font-size:12.5px; }
+  .btn{
+    border:1px solid var(--border); background:var(--surface); color:var(--text);
+    padding:9px 16px; border-radius:9px; font-size:13.5px; font-weight:500;
+    display:inline-flex; align-items:center; gap:7px;
+    transition:border-color .15s, background .15s, color .15s, transform .1s;
+  }
+  .btn:hover{ border-color:var(--text-faint); transform:translateY(-1px); }
+  .btn-primary{ background:var(--grad-primary); color:#fff; border-color:transparent; font-weight:600; }
+  .btn-primary:hover{ filter:brightness(1.08); }
+  .btn-ghost{ background:transparent; }
+  .btn-danger{ color:var(--danger); border-color:#5A2430; }
+  .btn-danger:hover{ border-color:var(--danger); }
+  .btn-icon{
+    width:38px; height:38px; border-radius:10px; border:1px solid var(--border); background:var(--surface);
+    display:flex; align-items:center; justify-content:center; color:var(--text-dim); font-size:16px; position:relative;
+  }
+  .btn-icon:hover{ color:var(--text); border-color:var(--text-faint); }
+  .btn-icon .dot{ position:absolute; top:5px; right:5px; width:8px; height:8px; border-radius:50%; background:var(--pink-dark); box-shadow:0 0 6px var(--pink-dark); }
+
+  main{ flex:1; width:100%; max-width:1120px; margin:0 auto; padding:28px 28px 80px; }
+
+  .back-bar{ display:flex; align-items:center; gap:12px; margin-bottom:22px; }
+  .back-btn{
+    display:inline-flex; align-items:center; gap:6px;
+    background:var(--surface); border:1px solid var(--border); color:var(--text-dim);
+    padding:8px 14px; border-radius:9px; font-size:13px; font-weight:500;
+    transition:border-color .15s, color .15s, transform .1s;
+  }
+  .back-btn:hover{ border-color:var(--pink); color:var(--pink); transform:translateX(-2px); }
+  .back-crumb{ font-family:var(--font-mono); font-size:12.5px; color:var(--text-faint); }
+  .back-crumb .current{ color:var(--text); }
+
+  .page-head{ margin-bottom:28px; }
+  .eyebrow{ font-family:var(--font-mono); font-size:12px; letter-spacing:2px; text-transform:uppercase; margin-bottom:8px; display:inline-block; padding:3px 0; background:var(--grad-brand); -webkit-background-clip:text; background-clip:text; color:transparent; font-weight:600; }
+  h1{ font-family:var(--font-display); font-size:30px; font-weight:600; margin-bottom:6px; }
+  .page-desc{ color:var(--text-dim); font-size:14.5px; max-width:640px; line-height:1.6; }
+
+  /* ---------- Subjects grid ---------- */
+  .subjects-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); gap:14px; }
+  .subject-card{
+    background:var(--surface); border:1px solid var(--border); border-top:3px solid var(--card-c, var(--pink));
+    border-radius:var(--radius); padding:20px; text-align:left; display:flex; flex-direction:column; gap:14px;
+    transition:transform .15s, border-color .15s, background .15s; position:relative; overflow:hidden;
+  }
+  .subject-bg-icon{
+    position:absolute; left:50%; top:50%; font-size:80px; line-height:1;
+    opacity:.12; pointer-events:none; transform:translate(-50%,-50%); user-select:none;
+  }
+  .subject-card:hover{ transform:translateY(-3px); background:var(--surface-2); }
+  .subject-top{ display:flex; align-items:flex-start; justify-content:space-between; gap:10px; position:relative; z-index:1; }
+  .subject-badge{ width:40px; height:40px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-family:var(--font-mono); font-weight:700; font-size:12px; border:1px solid var(--border); flex-shrink:0; }
+  .subject-name{ font-family:var(--font-display); font-weight:600; font-size:15px; line-height:1.3; position:relative; z-index:1; }
+  .subject-progress-track{ height:6px; border-radius:3px; background:var(--surface-2); overflow:hidden; position:relative; z-index:1; }
+  .subject-progress-fill{ height:100%; border-radius:3px; }
+  .subject-progress-label{ font-family:var(--font-mono); font-size:11px; color:var(--text-faint); display:flex; justify-content:space-between; position:relative; z-index:1; }
+  .card-admin-row{ display:flex; gap:6px; position:absolute; top:14px; right:14px; z-index:2; }
+  .icon-btn{ width:26px; height:26px; border-radius:6px; border:1px solid var(--border); background:var(--bg-2); color:var(--text-dim); display:flex; align-items:center; justify-content:center; font-size:12px; }
+  .icon-btn:hover{ color:var(--text); border-color:var(--text-faint); }
+  .add-subject-card{ border:1px dashed var(--border); border-top:1px dashed var(--border); background:transparent; display:flex; align-items:center; justify-content:center; gap:8px; color:var(--text-faint); font-size:13.5px; min-height:96px; }
+  .add-subject-card:hover{ border-color:var(--purple); color:var(--purple); }
+
+  /* ---------- Stage map ---------- */
+  .stage-path{ display:flex; flex-direction:column; gap:0; max-width:640px; }
+  .stage-row{ display:flex; gap:18px; position:relative; }
+  .stage-connector{ display:flex; flex-direction:column; align-items:center; width:44px; flex-shrink:0; }
+  .stage-node{ width:44px; height:44px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-family:var(--font-mono); font-weight:700; font-size:14px; border:2px solid var(--locked); background:var(--surface); color:var(--text-faint); flex-shrink:0; z-index:1; }
+  .stage-node.unlocked{ border-color:var(--pink-light); color:var(--pink-dark); box-shadow:0 0 0 4px rgba(255,79,163,.14); }
+  .stage-node.complete{ background:var(--grad-progress); border-color:transparent; color:#FFFFFF; }
+  .stage-line{ flex:1; width:2px; min-height:36px; background:var(--locked); }
+  .stage-line.active{ background:linear-gradient(var(--pink-dark), var(--locked)); }
+  .stage-card{ flex:1; margin-bottom:20px; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:16px 18px; cursor:pointer; transition:border-color .15s, background .15s; display:flex; flex-direction:column; gap:4px; }
+  .stage-card:hover{ border-color:var(--text-faint); background:var(--surface-2); }
+  .stage-card.locked{ cursor:not-allowed; opacity:.5; }
+  .stage-card.locked:hover{ border-color:var(--border); background:var(--surface); }
+  .stage-card-top{ display:flex; justify-content:space-between; align-items:flex-start; gap:8px; }
+  .stage-title{ font-family:var(--font-display); font-weight:600; font-size:15.5px; }
+  .stage-status{ font-family:var(--font-mono); font-size:10.5px; letter-spacing:.5px; text-transform:uppercase; color:var(--text-faint); }
+  .stage-status.unlocked{ color:var(--pink-dark); }
+  .stage-status.complete{ color:var(--pink-deep); }
+  .stage-card-actions{ display:flex; gap:6px; margin-top:4px; }
+
+  /* ---------- Content viewer ---------- */
+  .content-box{ background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:32px; max-width:760px; }
+  .content-box h2{ font-family:var(--font-display); font-size:22px; margin-bottom:16px; }
+  .content-body{ color:#4A2C3A; font-size:15px; line-height:1.85; }
+  .content-body p{ margin-bottom:14px; }
+  .content-body code{ font-family:var(--font-mono); background:var(--surface-2); padding:2px 6px; border-radius:4px; font-size:13.5px; color:var(--pink-deep); }
+  .content-body pre{ background:var(--bg-2); border:1px solid var(--border); border-radius:9px; padding:16px; overflow-x:auto; margin-bottom:14px; }
+  .content-body pre code{ background:none; padding:0; color:#5C3446; }
+  .content-body strong{ color:var(--pink-deep); }
+  .content-empty{ display:flex; flex-direction:column; align-items:center; gap:10px; padding:40px 20px; text-align:center; color:var(--text-faint); }
+  .content-actions{ display:flex; gap:10px; margin-top:26px; flex-wrap:wrap; }
+
+  /* ---------- Settings ---------- */
+  .settings-grid{ display:flex; flex-direction:column; gap:16px; max-width:560px; }
+  .settings-card{ background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:22px; }
+  .settings-card h3{ font-family:var(--font-display); font-size:16px; margin-bottom:4px; }
+  .settings-card .desc{ font-size:13px; color:var(--text-dim); margin-bottom:16px; }
+  .settings-row{ display:flex; align-items:center; justify-content:space-between; gap:12px; }
+  .toggle{ width:46px; height:26px; border-radius:999px; background:var(--surface-2); border:1px solid var(--border); position:relative; transition:background .2s; flex-shrink:0; }
+  .toggle.on{ background:var(--grad-primary); border-color:transparent; }
+  .toggle-knob{ position:absolute; top:2px; left:2px; width:20px; height:20px; border-radius:50%; background:#fff; transition:transform .2s; }
+  .toggle.on .toggle-knob{ transform:translateX(20px); }
+  .settings-status{ font-family:var(--font-mono); font-size:11px; letter-spacing:.5px; text-transform:uppercase; padding:4px 10px; border-radius:999px; }
+  .settings-status.on{ color:var(--pink-deep); background:rgba(255,79,163,.10); border:1px solid rgba(255,79,163,.3); }
+  .settings-status.off{ color:var(--text-faint); background:var(--surface-2); border:1px solid var(--border); }
+
+  /* ---------- Modals ---------- */
+  .modal-overlay{ position:fixed; inset:0; background:rgba(6,4,14,.72); backdrop-filter:blur(3px); display:flex; align-items:center; justify-content:center; z-index:100; padding:20px; }
+  .modal{ background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); width:100%; max-width:480px; padding:26px; max-height:88vh; overflow-y:auto; }
+  .modal.wide{ max-width:640px; }
+  .modal h3{ font-family:var(--font-display); font-size:18px; margin-bottom:6px; }
+  .modal-sub{ font-size:13px; color:var(--text-dim); margin-bottom:20px; }
+  .field{ margin-bottom:16px; }
+  .field label{ display:block; font-size:12.5px; color:var(--text-dim); margin-bottom:6px; font-family:var(--font-mono); letter-spacing:.3px; }
+  .field input, .field textarea, .field select{ width:100%; background:var(--bg-2); border:1px solid var(--border); color:var(--text); padding:11px 13px; border-radius:8px; font-size:14px; font-family:var(--font-body); }
+  .field textarea{ resize:vertical; min-height:120px; font-family:var(--font-mono); font-size:13px; line-height:1.6; }
+  .field input:focus, .field textarea:focus, .field select:focus{ outline:none; border-color:var(--pink); }
+  .field-hint{ font-size:11.5px; color:var(--text-faint); margin-top:5px; }
+  .modal-actions{ display:flex; gap:10px; justify-content:flex-end; margin-top:22px; }
+  .modal-error{ color:var(--danger); font-size:13px; margin-top:10px; min-height:16px; }
+  .color-picker{ display:flex; gap:8px; flex-wrap:wrap; }
+  .color-swatch{ width:32px; height:32px; border-radius:8px; border:2px solid transparent; }
+  .color-swatch.selected{ border-color:var(--text); }
+
+  .celebrate-card{ text-align:center; max-width:380px; }
+  .celebrate-emoji{ font-size:50px; animation:bouncePop .6s ease; }
+  @keyframes bouncePop{ 0%{ transform:scale(0); } 60%{ transform:scale(1.2); } 100%{ transform:scale(1); } }
+  .celebrate-card h3{ font-family:var(--font-display); font-size:21px; margin:8px 0 4px; background:var(--grad-brand); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .celebrate-stage{ font-size:13.5px; color:var(--text-dim); margin-top:2px; }
+  .celebrate-line{ font-size:13.5px; color:var(--pink-deep); font-style:italic; margin-top:12px; line-height:1.5; }
+  .celebrate-next{ margin-top:16px; font-size:13px; background:var(--surface-2); border:1px solid var(--border); border-radius:10px; padding:10px 12px; }
+
+  footer{ text-align:center; padding:24px; color:var(--text-faint); font-size:12px; font-family:var(--font-mono); }
+
+  @media (max-width:640px){
+    header{ padding:14px 18px; }
+    main{ padding:22px 16px 60px; }
+    h1{ font-size:24px; }
+    .content-box{ padding:22px; }
+    .profile-name{ max-width:64px; font-size:12px; }
+    .brand-text{ font-size:15px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===================== SPLASH / LOADING ===================== -->
+<div id="view-splash">
+  <div class="splash-mark">
+    <svg viewBox="0 0 100 100">
+      <defs>
+        <linearGradient id="traceGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#FF8FC4"/>
+          <stop offset="55%" stop-color="#FF4FA3"/>
+          <stop offset="100%" stop-color="#C2216B"/>
+        </linearGradient>
+      </defs>
+      <path class="splash-trace" stroke="url(#traceGrad)" d="M20 75 L20 50 L50 50 L50 25 L80 25 L80 50 L65 50" />
+      <circle class="splash-node n1" cx="20" cy="75" r="5"/>
+      <circle class="splash-node n2" cx="50" cy="50" r="5"/>
+      <circle class="splash-node n3" cx="80" cy="25" r="5"/>
+    </svg>
+  </div>
+  <div class="splash-bca">BCA</div>
+  <div class="splash-title">Learning Path</div>
+  <div class="splash-sub">Stage by stage · Subject by subject</div>
+  <div class="splash-blessing">
+    <div class="sanskrit">विद्या ददाति विनयम्</div>
+    <div class="meaning">"Knowledge gives humility." Wishing you focus, patience and success on your BCA journey.</div>
+  </div>
+  <div class="splash-bar-track"><div class="splash-bar-fill"></div></div>
+  <div class="splash-pct">Loading your subjects…</div>
+  <button class="splash-enter" id="splash-enter-btn">Enter</button>
+</div>
+
+<!-- ===================== APP ===================== -->
+<div id="app">
+  <header>
+    <div class="header-left">
+      <button class="hamburger-btn" id="btn-hamburger" title="Menu"><span></span><span></span><span></span></button>
+      <button class="brand-text" id="brand-home">BCA Classroom</button>
+    </div>
+    <div class="header-right" id="header-right"></div>
+  </header>
+
+  <main>
+    <div id="page-root"></div>
+  </main>
+
+  <footer>Content is managed by the course admin. Progress saves automatically.</footer>
+</div>
+
+<!-- ===================== MODAL ROOT ===================== -->
+<div id="modal-root"></div>
+
+<script>
+(function(){
+
+  /* ============================================================
+     DEFAULT DATA
+  ============================================================ */
+  const DEFAULT_ADMIN_PASSWORD = "##123ABC@@PV"; // fallback / initial password, changeable in Settings
+
+  const SWATCHES = ["#FF4FA3", "#FF7BAC", "#E0357F", "#FF8FC4", "#C2216B", "#FFA6CF", "#D6478F"];
+
+  function s(id, name, tag, colorIdx, intro, s2title, s3title){
+    return {
+      id, name, tag, color: SWATCHES[colorIdx % SWATCHES.length],
+      stages: [
+        { id: id+"-s1", title: "Stage 1 · Foundations", content: intro },
+        { id: id+"-s2", title: "Stage 2 · " + s2title, content: "" },
+        { id: id+"-s3", title: "Stage 3 · " + s3title, content: "" }
+      ]
+    };
+  }
+
+  const DEFAULT_SUBJECTS = [
+    s("html","HTML","</>",0,
+      "HTML stands for HyperText Markup Language. It is not a programming language — it has no logic, loops or conditions — but a markup language that describes the **structure** of a web page using elements called tags.\n\nEvery HTML document starts with a `<!DOCTYPE html>` declaration and is organized into a `<head>` (metadata, title) and a `<body>` (visible content). Common tags include `<h1>`-`<h6>` for headings, `<p>` for paragraphs, `<a>` for links, and `<img>` for images.\n\nBrowsers read this structure and render it visually — HTML tells the browser *what* content is, while CSS later decides *how* it looks.",
+      "Elements & Attributes","Forms & Semantic Tags"),
+    s("css","CSS","#",1,
+      "CSS (Cascading Style Sheets) controls the visual presentation of an HTML page — colors, spacing, fonts, layout and responsiveness.\n\nA CSS rule has a **selector** (which elements to target) and a declaration block of property:value pairs, e.g. `p { color: navy; font-size: 16px; }`. The \"cascading\" part means multiple rules can apply to the same element, and CSS resolves conflicts using specificity and source order.\n\nModern layout tools like Flexbox and Grid let you arrange elements in rows, columns and responsive grids without relying on older tricks like floats.",
+      "Box Model & Selectors","Flexbox & Grid Layout"),
+    s("c-programming","C Programming","C",2,
+      "C is a procedural, compiled language created in the 1970s that still underpins operating systems, embedded systems and many other languages' runtimes.\n\nA C program is built from functions, and execution always begins in `main()`. Variables must be declared with a type (`int`, `float`, `char`...) before use, and C gives direct access to memory through **pointers** — a feature that makes it fast but demands discipline, since there's no automatic garbage collection.\n\nUnderstanding compilation (source → object code → linked executable) is central to working with C.",
+      "Arrays & Pointers","Functions & File Handling"),
+    s("java","Java","J",3,
+      "Java is a class-based, object-oriented language designed to run anywhere via the Java Virtual Machine (JVM) — the \"write once, run anywhere\" idea.\n\nSource code compiles to platform-independent bytecode, which the JVM then interprets or JIT-compiles for the local machine. Every Java application needs a class containing a `public static void main(String[] args)` method as its entry point.\n\nJava is strongly typed, automatically manages memory through garbage collection, and organizes code around classes and objects rather than free-standing functions.",
+      "Classes & Objects","Exception Handling"),
+    s("python","Python","Py",4,
+      "Python is a high-level, interpreted language known for readable syntax and rapid development. Indentation itself defines code blocks instead of braces, which forces consistent formatting.\n\nPython is dynamically typed — variables don't need a declared type — and it ships with a large standard library plus a vast ecosystem of third-party packages for web development, data science and automation.\n\nA simple `print('Hello, world')` is a complete, runnable program, which is part of why Python is often used to teach programming fundamentals.",
+      "Data Types & Loops","Functions & Modules"),
+    s("dsa","Data Structure & Algorithm","{}",5,
+      "A data structure is a way of organizing data so it can be accessed and modified efficiently — arrays, linked lists, stacks, queues, trees and graphs are the core building blocks. An algorithm is a precise step-by-step procedure for solving a problem.\n\nThe two are studied together because the right data structure often makes an algorithm dramatically faster: searching a sorted array with binary search is O(log n), while searching an unsorted list is O(n).\n\nThis subject is largely about analyzing time and space complexity (**Big-O notation**) to compare solutions before writing code.",
+      "Stacks, Queues & Linked Lists","Trees, Graphs & Sorting"),
+    s("vbnet","Visual Basic .NET","VB",6,
+      "Visual Basic .NET is an object-oriented language built on Microsoft's .NET framework, descended from the original BASIC language.\n\nIt's known for a readable, English-like syntax (`If`, `Then`, `End If` instead of curly braces) and tight integration with Windows Forms, making it a common choice for building desktop GUI applications quickly.\n\nLike other .NET languages, VB.NET compiles to an intermediate language (IL) that runs on the Common Language Runtime, so it shares much of its underlying platform with C#.",
+      "Controls & Events","Database Connectivity"),
+    s("graphics","Computer Graphics","Gx",0,
+      "Computer Graphics covers how images are represented, generated and manipulated digitally — from basic 2D primitives to 3D rendering.\n\nFoundational topics include coordinate systems, the difference between raster (pixel-based) and vector (mathematical) images, and algorithms for drawing lines and circles, such as **Bresenham's line algorithm**, which uses only integer arithmetic to decide which pixels to light up.\n\nLater topics build up to transformations (translation, rotation, scaling) and clipping, which restricts drawing to a visible window.",
+      "2D Transformations","Curves & Clipping"),
+    s("digital-electronics","Digital Electronics","01",1,
+      "Digital Electronics deals with circuits that operate on discrete signals — typically binary 0s and 1s — rather than the continuous signals of analog electronics.\n\nIt starts with number systems (binary, octal, hexadecimal) and Boolean algebra, then builds up through logic gates (AND, OR, NOT, NAND, NOR, XOR) that combine to form more complex circuits like adders, multiplexers and flip-flops.\n\nThese same gates are, at a physical level, what every processor and memory chip is ultimately built from.",
+      "Boolean Algebra & Gates","Combinational Circuits"),
+    s("computer-fundamentals","Computer Fundamentals","CF",2,
+      "Computer Fundamentals introduces the basic building blocks of any computing system: input, processing, storage and output.\n\nA computer's core hardware follows the **von Neumann architecture** — a CPU that fetches, decodes and executes instructions, memory that holds both data and instructions, and I/O devices that connect the system to the outside world.\n\nThis subject also distinguishes system software (like operating systems) from application software, and introduces how data is represented internally in binary.",
+      "Hardware & Software","Number Systems"),
+    s("coa","Computer Organization & Architecture","CPU",3,
+      "This subject looks inside the CPU itself — how instructions actually get executed at the hardware level.\n\nKey topics include the instruction cycle (fetch, decode, execute), the register set, the ALU (Arithmetic Logic Unit), and how memory is organized in a hierarchy (registers → cache → RAM → disk) to balance speed against cost.\n\nIt also covers instruction set architectures and **pipelining**, a technique that overlaps the execution of multiple instructions to improve throughput.",
+      "Instruction Cycle & Registers","Memory Hierarchy & Pipelining"),
+    s("php","PHP","php",4,
+      "PHP is a server-side scripting language built specifically for the web — code runs on the server and outputs HTML that's sent to the browser, which is why a `.php` file can mix HTML markup with PHP logic inside `<?php ... ?>` tags.\n\nIt's commonly paired with a MySQL database to build dynamic sites: PHP handles form submissions, sessions, and querying the database, while the browser only ever sees the resulting HTML.\n\nVariables in PHP are prefixed with `$` and the language is loosely typed.",
+      "Forms & Sessions","MySQL Integration"),
+    s("computer-network","Computer Network","Net",5,
+      "A computer network connects multiple devices so they can share data and resources.\n\nNetworks are usually explained through layered models — most commonly the **OSI model's** seven layers (Physical, Data Link, Network, Transport, Session, Presentation, Application) — where each layer handles a specific job and passes data to the layer above or below it.\n\nCore concepts include IP addressing, how routers and switches move data, and protocols like TCP (reliable, connection-based) versus UDP (fast, connectionless).",
+      "OSI & TCP/IP Models","Routing & Protocols"),
+    s("ecommerce","E-Commerce","$",6,
+      "E-commerce is the buying and selling of goods or services over the internet, along with the systems that support it: online catalogs, shopping carts, payment gateways, and order fulfillment.\n\nBusiness models are typically grouped as B2C (business to consumer), B2B (business to business), C2C (consumer to consumer) and C2B.\n\nA major part of studying e-commerce is understanding trust and security — encryption, secure payment processing, and digital signatures — since transactions happen without face-to-face verification.",
+      "Business Models","Payment Security"),
+    s("management","Principles of Management","Mgmt",0,
+      "Management is the process of planning, organizing, leading and controlling resources — people, money, time — to achieve an organization's goals.\n\nThese four functions, first popularized by **Henri Fayol**, are still the standard framework: planning sets objectives and strategy, organizing arranges resources and structure, leading motivates and directs people, and controlling monitors performance against the plan and corrects course when needed.",
+      "Planning & Organizing","Leading & Controlling"),
+    s("os","Operating System","OS",1,
+      "An operating system is the software layer that manages a computer's hardware and provides services to application programs, so applications don't need to talk to hardware directly.\n\nIts core responsibilities include process management (running multiple programs and switching between them via scheduling), memory management (allocating RAM and using virtual memory), file systems (organizing data on storage), and handling input/output devices.\n\nWindows, Linux and macOS are all operating systems, but they implement these same core jobs differently.",
+      "Process Scheduling","Memory Management"),
+    s("cpp","C++","C++",2,
+      "C++ extends the C language with object-oriented features — classes, objects, inheritance and polymorphism — while keeping C's low-level control over memory and performance.\n\nA class bundles data (member variables) with the functions that operate on it (member functions), and objects are instances of that class.\n\nC++ also introduced concepts like constructors, destructors, and operator overloading, and it remains widely used in performance-critical software such as game engines and system software.",
+      "Classes & Inheritance","Polymorphism & Templates"),
+    s("dbms","Database Management","DB",3,
+      "A Database Management System is software that stores, organizes and retrieves structured data efficiently and reliably.\n\nThe **relational model** — organizing data into tables of rows and columns connected by keys — is the most widely taught approach, and SQL (Structured Query Language) is the standard way to define, query and update that data.\n\nCore concepts include primary and foreign keys (which enforce relationships between tables), normalization (which reduces data redundancy), and transactions, which guarantee that a set of operations either fully completes or has no effect at all.",
+      "SQL Queries & Keys","Normalization & Transactions"),
+    s("ai","Artificial Intelligence","AI",4,
+      "Artificial Intelligence is the study of building systems that perform tasks normally associated with human intelligence — reasoning, learning, perception and decision-making.\n\nClassical AI approaches include search algorithms (finding a path through a problem space) and rule-based expert systems, while modern AI is dominated by **machine learning**, where a system improves its performance on a task by learning patterns from data rather than following hand-written rules.\n\nThis subject typically starts with problem-solving and search before moving into learning-based methods.",
+      "Search & Problem Solving","Intro to Machine Learning"),
+    s("business-communication","Business Communication","BC",5,
+      "Business communication is the exchange of information within and between organizations in a way that's clear, purposeful and professional — through reports, emails, memos, presentations and meetings.\n\nEffective business writing tends to follow a few consistent principles: **clarity** (say exactly what you mean), **conciseness** (no unnecessary words), and audience awareness (write differently for a manager than for a customer).\n\nThis subject also covers non-verbal communication and listening skills, since most workplace communication isn't written at all.",
+      "Written Communication","Presentations & Meetings"),
+    s("oop-java","Object-Oriented Programming Language using C++","OOP",6,
+      "This subject applies object-oriented programming principles specifically through C++: **encapsulation** (bundling data and methods inside a class and controlling access with `private`/`public`/`protected` access specifiers), **inheritance** (a derived class reusing and extending a base class with `class Derived : public Base`), **polymorphism** (achieved through function overloading, operator overloading, and `virtual` functions that let a base-class pointer call the correct derived-class method at runtime), and **abstraction** (pure virtual functions and abstract classes that define *what* to do without fixing *how*).\n\nWhere the earlier C++ subject introduces the language itself, this one focuses on designing systems around objects and their relationships.",
+      "Inheritance & Polymorphism","Abstract Classes & Design")
+  ];
+
+  /* ============================================================
+     STATE
+  ============================================================ */
+  let subjects = [];
+  let progress = {};
+  let isAdmin = false;
+  let adminPassword = DEFAULT_ADMIN_PASSWORD;
+  let soundEnabled = true;
+  let view = "subjects";     // subjects | stages | content | settings
+  let previousView = "subjects";
+  let currentSubjectId = null;
+  let currentStageId = null;
+  let profile = { name: "Student", photo: null };
+
+  const ICONS = {
+    "html":"🌐","css":"🎨","c-programming":"🖥️","java":"☕","python":"🐍",
+    "dsa":"🌳","vbnet":"🪟","graphics":"🖼️","digital-electronics":"🔌",
+    "computer-fundamentals":"💻","coa":"🧠","php":"🐘","computer-network":"📡",
+    "ecommerce":"🛒","management":"📊","os":"🗔","cpp":"➕","dbms":"🗄️",
+    "ai":"🤖","business-communication":"💬","oop-java":"🧩"
+  };
+  function subjectIcon(subject){ return ICONS[subject.id] || subject.icon || "📘"; }
+
+  const root = document.getElementById("page-root");
+  const headerRight = document.getElementById("header-right");
+  const modalRoot = document.getElementById("modal-root");
+
+  /* ============================================================
+     STORAGE HELPERS
+  ============================================================ */
+  async function loadSubjects(){
+    try{ const res = await window.storage.get("subjects-data", true); if(res && res.value) return JSON.parse(res.value); }
+    catch(e){}
+    return null;
+  }
+  async function saveSubjects(){
+    try{ await window.storage.set("subjects-data", JSON.stringify(subjects), true); }
+    catch(e){ console.error("Storage error", e); }
+  }
+  async function loadProgress(){
+    try{ const res = await window.storage.get("progress-data", false); if(res && res.value) return JSON.parse(res.value); }
+    catch(e){}
+    return {};
+  }
+  async function saveProgress(){
+    try{ await window.storage.set("progress-data", JSON.stringify(progress), false); }
+    catch(e){ console.error("Storage error", e); }
+  }
+  async function loadSettings(){
+    try{
+      const res = await window.storage.get("settings-data", false);
+      if(res && res.value) return JSON.parse(res.value);
+    }catch(e){}
+    return { sound:true, adminPassword: DEFAULT_ADMIN_PASSWORD };
+  }
+  async function saveSettings(){
+    try{ await window.storage.set("settings-data", JSON.stringify({ sound: soundEnabled, adminPassword }), false); }
+    catch(e){ console.error("Storage error", e); }
+  }
+  async function loadProfile(){
+    try{
+      const res = await window.storage.get("profile-data", false);
+      if(res && res.value) return JSON.parse(res.value);
+    }catch(e){}
+    return { name:"Student", photo:null };
+  }
+  async function saveProfile(){
+    try{ await window.storage.set("profile-data", JSON.stringify(profile), false); }
+    catch(e){ console.error("Storage error", e); }
+  }
+  function resizeImageToDataUrl(file, maxSize){
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          let w = img.width, h = img.height;
+          if(w > h){ if(w > maxSize){ h = Math.round(h * maxSize / w); w = maxSize; } }
+          else{ if(h > maxSize){ w = Math.round(w * maxSize / h); h = maxSize; } }
+          const canvas = document.createElement("canvas");
+          canvas.width = w; canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, w, h);
+          resolve(canvas.toDataURL("image/jpeg", 0.85));
+        };
+        img.onerror = reject;
+        img.src = e.target.result;
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+  function initials(name){
+    if(!name) return "S";
+    const parts = name.trim().split(/\s+/);
+    return ((parts[0]||"")[0] + (parts[1] ? parts[1][0] : "")).toUpperCase() || "S";
+  }
+
+  /* ============================================================
+     SOUND
+  ============================================================ */
+  function playTone(freq, duration){
+    if(!soundEnabled) return;
+    try{
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = "sine";
+      o.frequency.value = freq;
+      g.gain.value = 0.09;
+      o.connect(g); g.connect(ctx.destination);
+      o.start();
+      g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + duration);
+      o.stop(ctx.currentTime + duration + 0.03);
+    }catch(e){}
+  }
+  const sfx = {
+    click: () => playTone(520, 0.06),
+    complete: () => { playTone(660, 0.1); setTimeout(()=>playTone(880,0.14),90); },
+    unlock: () => { playTone(600, 0.09); setTimeout(()=>playTone(760,0.1),80); setTimeout(()=>playTone(950,0.16),160); },
+    celebrate: () => {
+      const notes = [523, 659, 784, 1047];
+      notes.forEach((f,i) => setTimeout(() => playTone(f, 0.16), i*110));
+    },
+    error: () => playTone(220, 0.16),
+    toggle: () => playTone(600, 0.05)
+  };
+
+  /* ============================================================
+     DATA MIGRATIONS
+     Each time a default subject's name/content changes in code,
+     bump DATA_VERSION and add a step here so existing saved data
+     (in the browser's storage) picks up the change too.
+  ============================================================ */
+  const DATA_VERSION = 2;
+
+  async function loadMeta(){
+    try{
+      const res = await window.storage.get("subjects-meta", true);
+      if(res && res.value) return JSON.parse(res.value);
+    }catch(e){}
+    return { version: 0 };
+  }
+  async function saveMeta(meta){
+    try{ await window.storage.set("subjects-meta", JSON.stringify(meta), true); }
+    catch(e){ console.error("Storage error", e); }
+  }
+  function runMigrations(fromVersion){
+    let changed = false;
+    if(fromVersion < 2){
+      const g = subjects.find(x => x.id === "graphics");
+      if(g && g.name === "Graphics"){ g.name = "Computer Graphics"; changed = true; }
+      const o = subjects.find(x => x.id === "oop-java");
+      const defaultOop = DEFAULT_SUBJECTS.find(x => x.id === "oop-java");
+      if(o && defaultOop){
+        if(o.name === "OOP using Java"){ o.name = defaultOop.name; changed = true; }
+        if(o.stages && o.stages[0] && /Java|extends/.test(o.stages[0].content || "")){
+          o.stages[0].content = defaultOop.stages[0].content;
+          changed = true;
+        }
+        if(o.stages && o.stages[1] && o.stages[1].title === "Stage 2 · Inheritance & Interfaces"){
+          o.stages[1].title = defaultOop.stages[1].title; changed = true;
+        }
+        if(o.stages && o.stages[2] && o.stages[2].title === "Stage 3 · Abstraction & Design"){
+          o.stages[2].title = defaultOop.stages[2].title; changed = true;
+        }
+      }
+    }
+    return changed;
+  }
+
+  /* ============================================================
+     INIT
+  ============================================================ */
+  async function init(){
+    const stored = await loadSubjects();
+    const meta = await loadMeta();
+    if(stored && Array.isArray(stored) && stored.length){
+      subjects = stored;
+      if(meta.version < DATA_VERSION){
+        const changed = runMigrations(meta.version);
+        if(changed) await saveSubjects();
+        await saveMeta({ version: DATA_VERSION });
+      }
+    }else{
+      subjects = JSON.parse(JSON.stringify(DEFAULT_SUBJECTS));
+      await saveSubjects();
+      await saveMeta({ version: DATA_VERSION });
+    }
+    progress = await loadProgress();
+    const settings = await loadSettings();
+    soundEnabled = settings.sound !== false;
+    adminPassword = settings.adminPassword || DEFAULT_ADMIN_PASSWORD;
+    profile = await loadProfile();
+    render();
+  }
+
+  /* ============================================================
+     UTIL
+  ============================================================ */
+  function getSubject(id){ return subjects.find(x => x.id === id); }
+  function getCompleted(subjectId){ return progress[subjectId] || []; }
+  function isStageUnlocked(subject, index){
+    if(index === 0) return true;
+    return getCompleted(subject.id).includes(subject.stages[index-1].id);
+  }
+  function isStageComplete(subjectId, stageId){ return getCompleted(subjectId).includes(stageId); }
+  function subjectProgressCount(subject){ return { completed: getCompleted(subject.id).length, total: subject.stages.length }; }
+  function escapeHtml(str){ return (str||"").replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m])); }
+  function parseContent(text){
+    if(!text || !text.trim()) return "";
+    const blocks = text.split(/\n\n+/);
+    return blocks.map(block => {
+      if(block.trim().startsWith("```")){
+        const code = block.replace(/```/g, "").trim();
+        return "<pre><code>" + escapeHtml(code) + "</code></pre>";
+      }
+      let line = escapeHtml(block).replace(/\n/g, "<br>");
+      line = line.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+      line = line.replace(/\*(.+?)\*/g, "<em>$1</em>");
+      line = line.replace(/`(.+?)`/g, "<code>$1</code>");
+      return "<p>" + line + "</p>";
+    }).join("");
+  }
+  function uid(prefix){ return prefix + "-" + Math.random().toString(36).slice(2,9); }
+
+  const ENCOURAGEMENTS = [
+    "You're on fire — keep this momentum going!",
+    "One more stage down. Consistency is your superpower.",
+    "That's the spirit! Every stage brings you closer to mastering BCA.",
+    "Proud of you for showing up and finishing this.",
+    "Small steps like this add up to big results.",
+    "You're building real skill, stage by stage.",
+    "Nice work! Your future self will thank you for this.",
+    "Keep going — you're doing better than you think."
+  ];
+  function showCelebration(subjectName, stageTitle, nextStageTitle, onDone){
+    const name = profile.name || "Student";
+    const line = ENCOURAGEMENTS[Math.floor(Math.random() * ENCOURAGEMENTS.length)];
+    modalRoot.innerHTML = `
+      <div class="modal-overlay" id="overlay">
+        <div class="modal celebrate-card">
+          <div class="celebrate-emoji">🎉</div>
+          <h3>Great job, ${escapeHtml(name)}!</h3>
+          <div class="celebrate-stage">You completed <strong>${escapeHtml(stageTitle)}</strong> in ${escapeHtml(subjectName)}.</div>
+          <div class="celebrate-line">${escapeHtml(line)}</div>
+          ${nextStageTitle
+            ? `<div class="celebrate-next">🔓 Next up: <strong>${escapeHtml(nextStageTitle)}</strong></div>`
+            : `<div class="celebrate-next">🏁 That was the last stage in this subject — amazing work!</div>`}
+          <button class="btn btn-primary" id="celebrate-continue" style="margin-top:18px; width:100%; justify-content:center;">Continue</button>
+        </div>
+      </div>
+    `;
+    sfx.celebrate();
+    if(nextStageTitle) setTimeout(() => sfx.unlock(), 480);
+    document.getElementById("celebrate-continue").onclick = () => {
+      sfx.click();
+      closeModal();
+      if(onDone) onDone();
+    };
+  }
+
+  function showRouteLoading(next){
+    root.innerHTML = `<div class="route-loading"><div class="route-spinner"></div><span>Loading…</span></div>`;
+    setTimeout(next, 280);
+  }
+  function goTo(fn){
+    sfx.click();
+    showRouteLoading(() => { fn(); render(); });
+  }
+
+  /* ============================================================
+     RENDER: HEADER
+  ============================================================ */
+  function renderHeader(){
+    const hamburger = document.getElementById("btn-hamburger");
+    if(hamburger){
+      hamburger.querySelectorAll(".dot").forEach(d => d.remove());
+      if(isAdmin){ hamburger.insertAdjacentHTML("beforeend", '<span class="dot"></span>'); }
+      hamburger.onclick = () => goTo(() => { previousView = view; view = "settings"; });
+    }
+    headerRight.innerHTML = `
+      <button class="profile-btn" id="btn-profile" title="Profile">
+        <div class="profile-avatar" ${profile.photo ? `style="background-image:url('${profile.photo}')"` : ''}>${!profile.photo ? initials(profile.name) : ''}</div>
+        <span class="profile-name">${escapeHtml(profile.name || 'Student')}</span>
+      </button>
+    `;
+    document.getElementById("btn-profile").onclick = () => openProfileModal();
+  }
+
+  /* ============================================================
+     RENDER: BACK BAR
+  ============================================================ */
+  function renderBackBar(targetLabel, onBack, crumbHtml){
+    return `
+      <div class="back-bar">
+        <button class="back-btn" id="btn-back">← ${escapeHtml(targetLabel)}</button>
+        ${crumbHtml ? `<span class="back-crumb">${crumbHtml}</span>` : ``}
+      </div>
+    `;
+  }
+  function wireBackBar(onBack){
+    const btn = document.getElementById("btn-back");
+    if(btn) btn.onclick = () => goTo(onBack);
+  }
+
+  /* ============================================================
+     ROUTER
+  ============================================================ */
+  function render(){
+    renderHeader();
+    if(view === "subjects") renderSubjects();
+    else if(view === "stages") renderStages();
+    else if(view === "content") renderContent();
+    else if(view === "settings") renderSettings();
+  }
+
+  /* ---------- Subjects page (home — no back button) ---------- */
+  function renderSubjects(){
+    let cardsHtml = subjects.map(subject => {
+      const { completed, total } = subjectProgressCount(subject);
+      const pct = total ? Math.round((completed/total)*100) : 0;
+      return `
+        <button class="subject-card" style="--card-c:${subject.color}" data-subject="${subject.id}">
+          <div class="subject-bg-icon">${subjectIcon(subject)}</div>
+          ${isAdmin ? `
+            <div class="card-admin-row">
+              <button class="icon-btn" data-edit-subject="${subject.id}" title="Edit subject">✎</button>
+              <button class="icon-btn" data-delete-subject="${subject.id}" title="Delete subject">✕</button>
+            </div>` : ``}
+          <div class="subject-top">
+            <div class="subject-badge" style="border-color:${subject.color}55; color:${subject.color}; background:${subject.color}1c;">${escapeHtml(subject.tag)}</div>
+          </div>
+          <div class="subject-name">${escapeHtml(subject.name)}</div>
+          <div class="subject-progress-track"><div class="subject-progress-fill" style="width:${pct}%; background:linear-gradient(90deg, ${subject.color}, var(--pink-deep));"></div></div>
+          <div class="subject-progress-label"><span>${completed}/${total} stages</span><span>${pct}%</span></div>
+        </button>
+      `;
+    }).join("");
+    if(isAdmin){ cardsHtml += `<button class="subject-card add-subject-card" id="btn-add-subject">+ Add subject</button>`; }
+
+    root.innerHTML = `
+      <div class="page-head">
+        <span class="eyebrow">BCA · Full course</span>
+        <h1>All subjects</h1>
+        <p class="page-desc">Pick a subject to see its stage path. Each subject unlocks stage by stage as you complete the one before it.</p>
+      </div>
+      <div class="subjects-grid">${cardsHtml}</div>
+    `;
+
+    document.querySelectorAll(".subject-card[data-subject]").forEach(card => {
+      card.addEventListener("click", (e) => {
+        if(e.target.closest("[data-edit-subject]") || e.target.closest("[data-delete-subject]")) return;
+        const id = card.getAttribute("data-subject");
+        goTo(() => { currentSubjectId = id; view = "stages"; });
+      });
+    });
+    if(isAdmin){
+      document.querySelectorAll("[data-edit-subject]").forEach(btn => btn.addEventListener("click", (e) => { e.stopPropagation(); openSubjectModal(btn.getAttribute("data-edit-subject")); }));
+      document.querySelectorAll("[data-delete-subject]").forEach(btn => btn.addEventListener("click", (e) => { e.stopPropagation(); confirmDeleteSubject(btn.getAttribute("data-delete-subject")); }));
+      const addBtn = document.getElementById("btn-add-subject");
+      if(addBtn) addBtn.onclick = () => openSubjectModal(null);
+    }
+  }
+
+  /* ---------- Stage map page ---------- */
+  function renderStages(){
+    const subject = getSubject(currentSubjectId);
+    if(!subject){ view = "subjects"; render(); return; }
+    const { completed, total } = subjectProgressCount(subject);
+
+    let rows = subject.stages.map((stage, i) => {
+      const unlocked = isStageUnlocked(subject, i);
+      const complete = isStageComplete(subject.id, stage.id);
+      const hasContent = stage.content && stage.content.trim();
+      const nodeClass = complete ? "complete" : (unlocked ? "unlocked" : "");
+      const lineClass = complete ? "active" : "";
+      const isLast = i === subject.stages.length - 1;
+      const statusLabel = complete ? "Complete" : (unlocked ? "Unlocked" : "Locked");
+      const statusClass = complete ? "complete" : (unlocked ? "unlocked" : "");
+      return `
+        <div class="stage-row">
+          <div class="stage-connector">
+            <div class="stage-node ${nodeClass}">${complete ? "✓" : (unlocked ? (i+1) : "🔒")}</div>
+            ${!isLast ? `<div class="stage-line ${lineClass}"></div>` : ``}
+          </div>
+          <div class="stage-card ${unlocked ? "" : "locked"}" data-stage="${stage.id}" data-unlocked="${unlocked}">
+            <div class="stage-card-top">
+              <div>
+                <div class="stage-title">${escapeHtml(stage.title)}</div>
+                <div class="stage-status ${statusClass}">${statusLabel}${!hasContent && unlocked ? " · No content yet" : ""}</div>
+              </div>
+              ${isAdmin ? `
+                <div class="stage-card-actions">
+                  <button class="icon-btn" data-edit-stage="${stage.id}" title="Edit stage">✎</button>
+                  <button class="icon-btn" data-delete-stage="${stage.id}" title="Delete stage">✕</button>
+                </div>` : ``}
+            </div>
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    root.innerHTML = `
+      ${renderBackBar("All subjects", null, `<span class="current">${escapeHtml(subject.name)}</span>`)}
+      <div class="page-head">
+        <span class="eyebrow">${completed}/${total} stages complete</span>
+        <h1>${escapeHtml(subject.name)}</h1>
+        <p class="page-desc">Finish a stage to unlock the next one. Locked stages open automatically once the previous stage is marked complete.</p>
+      </div>
+      <div class="stage-path">${rows}</div>
+      ${isAdmin ? `<button class="btn btn-primary" id="btn-add-stage" style="margin-top:8px;">+ Add stage</button>` : ``}
+    `;
+    wireBackBar(() => { view = "subjects"; });
+
+    document.querySelectorAll(".stage-card[data-stage]").forEach(card => {
+      card.addEventListener("click", (e) => {
+        if(e.target.closest("[data-edit-stage]") || e.target.closest("[data-delete-stage]")) return;
+        if(card.getAttribute("data-unlocked") !== "true") return;
+        const id = card.getAttribute("data-stage");
+        goTo(() => { currentStageId = id; view = "content"; });
+      });
+    });
+    if(isAdmin){
+      document.querySelectorAll("[data-edit-stage]").forEach(btn => btn.addEventListener("click", (e) => { e.stopPropagation(); openStageModal(btn.getAttribute("data-edit-stage")); }));
+      document.querySelectorAll("[data-delete-stage]").forEach(btn => btn.addEventListener("click", (e) => { e.stopPropagation(); confirmDeleteStage(btn.getAttribute("data-delete-stage")); }));
+      const addStageBtn = document.getElementById("btn-add-stage");
+      if(addStageBtn) addStageBtn.onclick = () => openStageModal(null);
+    }
+  }
+
+  /* ---------- Content viewer page ---------- */
+  function renderContent(){
+    const subject = getSubject(currentSubjectId);
+    if(!subject){ view = "subjects"; render(); return; }
+    const stage = subject.stages.find(x => x.id === currentStageId);
+    if(!stage){ view = "stages"; render(); return; }
+    const complete = isStageComplete(subject.id, stage.id);
+    const hasContent = stage.content && stage.content.trim();
+
+    let bodyHtml;
+    if(hasContent){
+      bodyHtml = `<div class="content-body">${parseContent(stage.content)}</div>`;
+    }else{
+      bodyHtml = `
+        <div class="content-empty">
+          <div style="font-size:26px;">📄</div>
+          <div>No content has been added for this stage yet.</div>
+          ${isAdmin ? `<button class="btn btn-primary" id="btn-add-content">Add content</button>` : `<div style="font-size:12.5px;">Check back once the admin uploads this stage.</div>`}
+        </div>
+      `;
+    }
+
+    root.innerHTML = `
+      ${renderBackBar("Stage map", null, `${escapeHtml(subject.name)} <span class="current">/ ${escapeHtml(stage.title)}</span>`)}
+      <div class="content-box">
+        <span class="eyebrow">${escapeHtml(subject.name)}</span>
+        <h2>${escapeHtml(stage.title)}</h2>
+        ${bodyHtml}
+        <div class="content-actions">
+          ${hasContent && !complete ? `<button class="btn btn-primary" id="btn-mark-complete">Mark stage complete</button>` : ``}
+          ${complete ? `<button class="btn" id="btn-mark-incomplete">Mark as incomplete</button>` : ``}
+          ${isAdmin && hasContent ? `<button class="btn" id="btn-edit-content">Edit content</button>` : ``}
+        </div>
+      </div>
+    `;
+    wireBackBar(() => { view = "stages"; });
+
+    const markBtn = document.getElementById("btn-mark-complete");
+    if(markBtn) markBtn.onclick = async () => {
+      progress[subject.id] = progress[subject.id] || [];
+      if(!progress[subject.id].includes(stage.id)) progress[subject.id].push(stage.id);
+      await saveProgress();
+      const idx = subject.stages.findIndex(x => x.id === stage.id);
+      const next = subject.stages[idx + 1];
+      showCelebration(subject.name, stage.title, next ? next.title : null, () => { view = "stages"; render(); });
+    };
+    const unmarkBtn = document.getElementById("btn-mark-incomplete");
+    if(unmarkBtn) unmarkBtn.onclick = async () => {
+      progress[subject.id] = (progress[subject.id]||[]).filter(x => x !== stage.id);
+      await saveProgress();
+      sfx.click();
+      render();
+    };
+    const editBtn = document.getElementById("btn-edit-content") || document.getElementById("btn-add-content");
+    if(editBtn) editBtn.onclick = () => openStageModal(stage.id);
+  }
+
+  /* ---------- Settings page ---------- */
+  function renderSettings(){
+    root.innerHTML = `
+      ${renderBackBar("Back", null, `<span class="current">Settings</span>`)}
+      <div class="page-head">
+        <span class="eyebrow">Preferences</span>
+        <h1>Settings</h1>
+        <p class="page-desc">Manage admin access, sound, and your saved progress.</p>
+      </div>
+      <div class="settings-grid">
+
+        <div class="settings-card">
+          <h3>Admin access</h3>
+          <div class="desc">Log in as admin to add, edit, or remove subjects and stage content.</div>
+          ${isAdmin ? `
+            <div class="settings-row">
+              <span class="settings-status on">Logged in as admin</span>
+              <button class="btn btn-ghost" id="btn-admin-logout">Log out</button>
+            </div>
+            <div style="margin-top:18px; border-top:1px solid var(--border); padding-top:16px;">
+              <div class="field" style="margin-bottom:10px;">
+                <label>Change admin password</label>
+                <input type="password" id="f-new-pass" placeholder="New password" />
+              </div>
+              <button class="btn" id="btn-change-pass">Update password</button>
+              <div class="modal-error" id="pass-msg"></div>
+            </div>
+          ` : `
+            <div class="field">
+              <label>Password</label>
+              <input type="password" id="f-admin-pass" placeholder="••••••••" />
+            </div>
+            <div class="modal-error" id="login-error"></div>
+            <button class="btn btn-primary" id="btn-admin-login">Log in</button>
+          `}
+        </div>
+
+        <div class="settings-card">
+          <h3>Sound</h3>
+          <div class="desc">Play a short sound on actions like completing a stage or unlocking the next one.</div>
+          <div class="settings-row">
+            <span>Sound effects</span>
+            <button class="toggle ${soundEnabled ? 'on' : ''}" id="toggle-sound"><div class="toggle-knob"></div></button>
+          </div>
+        </div>
+
+        <div class="settings-card">
+          <h3>Progress</h3>
+          <div class="desc">Reset your completed stages across every subject and start fresh.</div>
+          <button class="btn btn-danger" id="btn-reset-progress">Reset all progress</button>
+        </div>
+
+        <div class="settings-card">
+          <h3>About</h3>
+          <div class="desc">BCA Learning Path — a stage-by-stage learning app covering all BCA subjects, with admin-managed content and progress that unlocks as you go.</div>
+        </div>
+
+      </div>
+    `;
+    wireBackBar(() => { view = previousView; });
+
+    const soundToggle = document.getElementById("toggle-sound");
+    soundToggle.onclick = async () => {
+      soundEnabled = !soundEnabled;
+      await saveSettings();
+      if(soundEnabled) sfx.toggle();
+      render();
+    };
+
+    const resetBtn = document.getElementById("btn-reset-progress");
+    resetBtn.onclick = () => confirmResetProgress();
+
+    if(isAdmin){
+      document.getElementById("btn-admin-logout").onclick = () => { isAdmin = false; sfx.click(); render(); };
+      document.getElementById("btn-change-pass").onclick = async () => {
+        const val = document.getElementById("f-new-pass").value.trim();
+        const msg = document.getElementById("pass-msg");
+        if(!val){ msg.textContent = "Enter a new password first."; sfx.error(); return; }
+        adminPassword = val;
+        await saveSettings();
+        msg.style.color = "var(--green)";
+        msg.textContent = "Password updated.";
+        sfx.complete();
+      };
+    }else{
+      const loginBtn = document.getElementById("btn-admin-login");
+      const input = document.getElementById("f-admin-pass");
+      function attempt(){
+        if(input.value === adminPassword){
+          isAdmin = true;
+          sfx.complete();
+          render();
+        }else{
+          document.getElementById("login-error").textContent = "Incorrect password. Try again.";
+          sfx.error();
+        }
+      }
+      loginBtn.onclick = attempt;
+      input.addEventListener("keydown", (e) => { if(e.key === "Enter") attempt(); });
+    }
+  }
+
+  /* ============================================================
+     MODALS
+  ============================================================ */
+  function closeModal(){ modalRoot.innerHTML = ""; }
+
+  function openProfileModal(){
+    modalRoot.innerHTML = `
+      <div class="modal-overlay" id="overlay">
+        <div class="modal">
+          <h3>Your profile</h3>
+          <div class="modal-sub">Change your display name and photo. This is stored on this device only.</div>
+          <div class="avatar-picker">
+            <div class="profile-avatar" id="avatar-preview" ${profile.photo ? `style="background-image:url('${profile.photo}')"` : ''}>${!profile.photo ? initials(profile.name) : ''}</div>
+            <div>
+              <input type="file" accept="image/*" id="f-photo" style="display:none;" />
+              <button class="btn avatar-upload-btn" id="btn-upload-photo">Change photo</button>
+              ${profile.photo ? `<button class="btn btn-ghost avatar-upload-btn" id="btn-remove-photo" style="margin-left:6px;">Remove</button>` : ``}
+            </div>
+          </div>
+          <div class="field">
+            <label>Display name</label>
+            <input type="text" id="f-profile-name" value="${escapeHtml(profile.name || '')}" placeholder="e.g. Riya Sharma" />
+          </div>
+          <div class="modal-error" id="profile-error"></div>
+          <div class="modal-actions">
+            <button class="btn btn-ghost" id="cancel-profile">Cancel</button>
+            <button class="btn btn-primary" id="submit-profile">Save profile</button>
+          </div>
+        </div>
+      </div>
+    `;
+    let pendingPhoto = profile.photo;
+    const preview = document.getElementById("avatar-preview");
+    const fileInput = document.getElementById("f-photo");
+    document.getElementById("btn-upload-photo").onclick = () => fileInput.click();
+    const removeBtn = document.getElementById("btn-remove-photo");
+    if(removeBtn) removeBtn.onclick = () => {
+      pendingPhoto = null;
+      preview.style.backgroundImage = "";
+      preview.textContent = initials(document.getElementById("f-profile-name").value);
+    };
+    fileInput.addEventListener("change", async () => {
+      const file = fileInput.files[0];
+      if(!file) return;
+      try{
+        const dataUrl = await resizeImageToDataUrl(file, 200);
+        pendingPhoto = dataUrl;
+        preview.style.backgroundImage = `url('${dataUrl}')`;
+        preview.textContent = "";
+      }catch(e){
+        document.getElementById("profile-error").textContent = "Couldn't read that image. Try another file.";
+        sfx.error();
+      }
+    });
+    document.getElementById("overlay").addEventListener("click", (e) => { if(e.target.id === "overlay") closeModal(); });
+    document.getElementById("cancel-profile").onclick = closeModal;
+    document.getElementById("submit-profile").onclick = async () => {
+      const name = document.getElementById("f-profile-name").value.trim();
+      if(!name){ document.getElementById("profile-error").textContent = "Please enter a name."; sfx.error(); return; }
+      profile = { name, photo: pendingPhoto };
+      await saveProfile();
+      sfx.complete();
+      closeModal();
+      render();
+    };
+  }
+
+  function openSubjectModal(subjectId){
+    const editing = !!subjectId;
+    const subject = editing ? getSubject(subjectId) : null;
+    modalRoot.innerHTML = `
+      <div class="modal-overlay" id="overlay">
+        <div class="modal">
+          <h3>${editing ? "Edit subject" : "Add subject"}</h3>
+          <div class="modal-sub">${editing ? "Update this subject's name or badge." : "New subjects start with one empty stage — add more from the stage map."}</div>
+          <div class="field">
+            <label>Subject name</label>
+            <input type="text" id="f-name" value="${editing ? escapeHtml(subject.name) : ""}" placeholder="e.g. Software Engineering" />
+          </div>
+          <div class="field">
+            <label>Badge label (2-4 characters)</label>
+            <input type="text" id="f-tag" maxlength="4" value="${editing ? escapeHtml(subject.tag) : ""}" placeholder="e.g. SE" />
+          </div>
+          <div class="field">
+            <label>Accent color</label>
+            <div class="color-picker" id="color-picker"></div>
+          </div>
+          <div class="modal-error" id="subject-error"></div>
+          <div class="modal-actions">
+            <button class="btn btn-ghost" id="cancel-subject">Cancel</button>
+            <button class="btn btn-primary" id="submit-subject">${editing ? "Save changes" : "Add subject"}</button>
+          </div>
+        </div>
+      </div>
+    `;
+    let selectedColor = editing ? subject.color : SWATCHES[0];
+    const picker = document.getElementById("color-picker");
+    picker.innerHTML = SWATCHES.map(c => `<div class="color-swatch ${c===selectedColor?'selected':''}" data-color="${c}" style="background:${c}"></div>`).join("");
+    picker.querySelectorAll(".color-swatch").forEach(sw => {
+      sw.addEventListener("click", () => {
+        selectedColor = sw.getAttribute("data-color");
+        picker.querySelectorAll(".color-swatch").forEach(x => x.classList.remove("selected"));
+        sw.classList.add("selected");
+      });
+    });
+    document.getElementById("overlay").addEventListener("click", (e) => { if(e.target.id === "overlay") closeModal(); });
+    document.getElementById("cancel-subject").onclick = closeModal;
+    document.getElementById("submit-subject").onclick = async () => {
+      const name = document.getElementById("f-name").value.trim();
+      const tag = document.getElementById("f-tag").value.trim();
+      if(!name || !tag){ document.getElementById("subject-error").textContent = "Please fill in both the name and badge label."; sfx.error(); return; }
+      if(editing){ subject.name = name; subject.tag = tag; subject.color = selectedColor; }
+      else{ subjects.push({ id: uid("subj"), name, tag, color: selectedColor, stages: [{ id: uid("stage"), title: "Stage 1 · Foundations", content: "" }] }); }
+      await saveSubjects();
+      sfx.complete();
+      closeModal();
+      render();
+    };
+  }
+
+  function confirmDeleteSubject(subjectId){
+    const subject = getSubject(subjectId);
+    modalRoot.innerHTML = `
+      <div class="modal-overlay" id="overlay">
+        <div class="modal">
+          <h3>Delete "${escapeHtml(subject.name)}"?</h3>
+          <div class="modal-sub">This removes the subject and all its stage content. This can't be undone.</div>
+          <div class="modal-actions">
+            <button class="btn btn-ghost" id="cancel-del">Cancel</button>
+            <button class="btn btn-danger" id="confirm-del">Delete subject</button>
+          </div>
+        </div>
+      </div>
+    `;
+    document.getElementById("overlay").addEventListener("click", (e) => { if(e.target.id === "overlay") closeModal(); });
+    document.getElementById("cancel-del").onclick = closeModal;
+    document.getElementById("confirm-del").onclick = async () => {
+      subjects = subjects.filter(x => x.id !== subjectId);
+      delete progress[subjectId];
+      await saveSubjects();
+      await saveProgress();
+      sfx.click();
+      closeModal();
+      render();
+    };
+  }
+
+  function openStageModal(stageId){
+    const subject = getSubject(currentSubjectId);
+    const editing = !!stageId;
+    const stage = editing ? subject.stages.find(x => x.id === stageId) : null;
+    modalRoot.innerHTML = `
+      <div class="modal-overlay" id="overlay">
+        <div class="modal wide">
+          <h3>${editing ? "Edit stage" : "Add stage"}</h3>
+          <div class="modal-sub">${editing ? "Update this stage's title or content." : "New stages unlock after the previous stage is marked complete."}</div>
+          <div class="field">
+            <label>Stage title</label>
+            <input type="text" id="f-title" value="${editing ? escapeHtml(stage.title) : ""}" placeholder="e.g. Stage 4 · Advanced Topics" />
+          </div>
+          <div class="field">
+            <label>Content</label>
+            <textarea id="f-content" placeholder="Write or paste the lesson content here.">${editing ? escapeHtml(stage.content || "") : ""}</textarea>
+            <div class="field-hint">Supports **bold**, *italic*, \`code\`, and \`\`\`code blocks\`\`\`. Separate paragraphs with a blank line.</div>
+          </div>
+          <div class="modal-error" id="stage-error"></div>
+          <div class="modal-actions">
+            <button class="btn btn-ghost" id="cancel-stage">Cancel</button>
+            <button class="btn btn-primary" id="submit-stage">${editing ? "Save changes" : "Add stage"}</button>
+          </div>
+        </div>
+      </div>
+    `;
+    document.getElementById("overlay").addEventListener("click", (e) => { if(e.target.id === "overlay") closeModal(); });
+    document.getElementById("cancel-stage").onclick = closeModal;
+    document.getElementById("submit-stage").onclick = async () => {
+      const title = document.getElementById("f-title").value.trim();
+      const content = document.getElementById("f-content").value;
+      if(!title){ document.getElementById("stage-error").textContent = "Please give this stage a title."; sfx.error(); return; }
+      if(editing){ stage.title = title; stage.content = content; }
+      else{ subject.stages.push({ id: uid("stage"), title, content }); }
+      await saveSubjects();
+      sfx.complete();
+      closeModal();
+      render();
+    };
+  }
+
+  function confirmDeleteStage(stageId){
+    const subject = getSubject(currentSubjectId);
+    const stage = subject.stages.find(x => x.id === stageId);
+    modalRoot.innerHTML = `
+      <div class="modal-overlay" id="overlay">
+        <div class="modal">
+          <h3>Delete "${escapeHtml(stage.title)}"?</h3>
+          <div class="modal-sub">This removes the stage and its content. This can't be undone.</div>
+          <div class="modal-actions">
+            <button class="btn btn-ghost" id="cancel-del-stage">Cancel</button>
+            <button class="btn btn-danger" id="confirm-del-stage">Delete stage</button>
+          </div>
+        </div>
+      </div>
+    `;
+    document.getElementById("overlay").addEventListener("click", (e) => { if(e.target.id === "overlay") closeModal(); });
+    document.getElementById("cancel-del-stage").onclick = closeModal;
+    document.getElementById("confirm-del-stage").onclick = async () => {
+      subject.stages = subject.stages.filter(x => x.id !== stageId);
+      if(progress[subject.id]) progress[subject.id] = progress[subject.id].filter(id => id !== stageId);
+      await saveSubjects();
+      await saveProgress();
+      sfx.click();
+      closeModal();
+      render();
+    };
+  }
+
+  function confirmResetProgress(){
+    modalRoot.innerHTML = `
+      <div class="modal-overlay" id="overlay">
+        <div class="modal">
+          <h3>Reset all progress?</h3>
+          <div class="modal-sub">Every subject's stage progress will go back to Stage 1 unlocked only. This can't be undone.</div>
+          <div class="modal-actions">
+            <button class="btn btn-ghost" id="cancel-reset">Cancel</button>
+            <button class="btn btn-danger" id="confirm-reset">Reset progress</button>
+          </div>
+        </div>
+      </div>
+    `;
+    document.getElementById("overlay").addEventListener("click", (e) => { if(e.target.id === "overlay") closeModal(); });
+    document.getElementById("cancel-reset").onclick = closeModal;
+    document.getElementById("confirm-reset").onclick = async () => {
+      progress = {};
+      await saveProgress();
+      sfx.click();
+      closeModal();
+      render();
+    };
+  }
+
+  /* ============================================================
+     BRAND / HOME
+  ============================================================ */
+  document.getElementById("brand-home").addEventListener("click", () => goTo(() => { view = "subjects"; }));
+
+  /* ============================================================
+     SPLASH TRANSITION
+  ============================================================ */
+  function goToApp(){
+    const splash = document.getElementById("view-splash");
+    const app = document.getElementById("app");
+    splash.classList.add("fade-out");
+    app.classList.add("visible");
+    setTimeout(() => { splash.style.display = "none"; }, 550);
+  }
+  document.getElementById("splash-enter-btn").addEventListener("click", goToApp);
+  setTimeout(goToApp, 2600);
+
+  /* ============================================================
+     BOOT
+  ============================================================ */
+  init();
+
+})();
+</script>
+</body>
+</html>
